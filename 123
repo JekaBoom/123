@@ -1,0 +1,205 @@
+> Jeka:
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Демо — особисті дані (не офіційно)</title>
+<style>
+  body { font-family: Inter, system-ui, Arial; background:#f5f7fb; margin:0; padding:24px; color:#0b2135; }
+  .wrap { max-width:980px; margin:0 auto; display:grid; grid-template-columns: 1fr 420px; gap:20px; }
+  header { grid-column:1/-1; display:flex; align-items:center; gap:12px; }
+  h1 { margin:0; font-size:20px; }
+  .muted { color:#556; font-size:13px; }
+  .panel { background:#fff; border-radius:10px; padding:16px; box-shadow:0 6px 18px rgba(12,30,60,0.06);}
+  label { display:block; font-weight:600; margin-top:10px; font-size:13px; }
+  input[type="text"], input[type="date"], textarea, select { width:100%; padding:10px 12px; margin-top:6px; border:1px solid #d7dee8; border-radius:8px; font-size:14px; box-sizing:border-box; background:#fcfeff;}
+  textarea { min-height:80px; resize:vertical; }
+  .row { display:flex; gap:8px; }
+  .btn { display:inline-block; padding:10px 12px; border-radius:8px; border:0; cursor:pointer; background:#0b7df0; color:white; font-weight:600; }
+  .btn.ghost { background:transparent; color:#0b2135; border:1px solid #d7dee8; }
+  .controls { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .card-preview { padding:16px; border-radius:10px; background: linear-gradient(180deg,#e9f4ff, #fff); border:1px solid rgba(11,125,240,0.08); }
+  .name { font-size:20px; font-weight:700; margin-bottom:6px; }
+  .small { font-size:13px; color:#1d3350; opacity:0.8; }
+  .notice { background:#fff3cd; border:1px solid #ffe08a; padding:10px; border-radius:8px; color:#5b3b00; margin-bottom:12px; }
+  .danger { background:#fff0f0; border:1px solid #ffcece; padding:10px; border-radius:8px; color:#6b0b0b; margin-bottom:12px; }
+  footer { grid-column:1/-1; margin-top:12px; font-size:13px; color:#445; }
+  input[type="file"]{display:none;}
+  .flex-between {display:flex; justify-content:space-between; align-items:center;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Демо — персональні дані</h1>
+      <div class="muted">Це демонстраційний інструмент. НЕ є офіційним документом.</div>
+    </header>
+
+    <section class="panel" aria-labelledby="form-title">
+      <div class="danger">
+        УВАГА: ця сторінка — навчальна/персональна копія. Вона <strong>не</strong> пов'язана з державними сервісами і не генерує дійсних документів.
+      </div>
+
+      <div id="form">
+        <label for="fullName">Повне ім'я</label>
+        <input id="fullName" type="text" placeholder="Петро Іваненко" />
+
+        <div class="row">
+          <div style="flex:1">
+            <label for="dob">Дата народження</label>
+            <input id="dob" type="date" />
+          </div>
+          <div style="flex:1">
+            <label for="phone">Телефон</label>
+            <input id="phone" type="text" placeholder="+380 99 000 0000" />
+          </div>
+        </div>
+
+        <label for="idNumber">Номер (демо)</label>
+        <input id="idNumber" type="text" placeholder="1234 567890" />
+
+        <label for="notes">Нотатки</label>
+        <textarea id="notes" placeholder="Додаткова інформація..."></textarea>
+
+        <div class="controls">
+          <button id="saveBtn" class="btn">Зберегти локально</button>
+          <button id="resetBtn" class="btn ghost">Скинути</button>
+          <button id="exportBtn" class="btn">Експорт JSON</button>
+          <label class="btn ghost" for="importFile">Імпорт JSON</label>
+          <input id="importFile" type="file" accept="application/json" />
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel card-preview" aria-labelledby="preview-title">
+      <div class="flex-between">
+        <div>
+          <div id="previewName" class="name">Ім'я Прізвище</div>
+          <div id="previewSubtitle" class="small">Дата народження — —</div>
+        </div>
+        <div class="small muted">ДЕМО</div>
+      </div>
+
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(11,33,53,0.06)" />
+
+> Jeka:
+<div><strong>Телефон:</strong> <span id="previewPhone">—</span></div>
+      <div style="margin-top:6px"><strong>Номер (демо):</strong> <span id="previewId">—</span></div>
+
+      <div style="margin-top:12px" id="previewNotes" class="small muted">Нотатки: —</div>
+
+      <div style="margin-top:14px; font-size:12px; color:#374; background:#f0fff4; padding:8px; border-radius:8px;">
+        Збережено локально? <span id="savedFlag">ні</span>
+      </div>
+    </aside>
+
+    <footer>
+      Поради: розгорніть цей файл локально або опублікуйте на GitHub Pages — це підходить для тестування інтерфейсів, навчання або зберігання особистих небезпечних даних. <strong>Не</strong> використовуйте для підробки офіційних документів.
+    </footer>
+  </div>
+
+<script>
+  const els = {
+    fullName: document.getElementById('fullName'),
+    dob: document.getElementById('dob'),
+    phone: document.getElementById('phone'),
+    idNumber: document.getElementById('idNumber'),
+    notes: document.getElementById('notes'),
+    previewName: document.getElementById('previewName'),
+    previewSubtitle: document.getElementById('previewSubtitle'),
+    previewPhone: document.getElementById('previewPhone'),
+    previewId: document.getElementById('previewId'),
+    previewNotes: document.getElementById('previewNotes'),
+    saveBtn: document.getElementById('saveBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    exportBtn: document.getElementById('exportBtn'),
+    importFile: document.getElementById('importFile'),
+    savedFlag: document.getElementById('savedFlag')
+  };
+
+  const STORAGE_KEY = 'demo_personal_data_v1';
+
+  function readForm(){
+    return {
+      fullName: els.fullName.value.trim(),
+      dob: els.dob.value,
+      phone: els.phone.value.trim(),
+      idNumber: els.idNumber.value.trim(),
+      notes: els.notes.value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  function writeForm(data){
+    els.fullName.value = data.fullName || '';
+    els.dob.value = data.dob || '';
+    els.phone.value = data.phone || '';
+    els.idNumber.value = data.idNumber || '';
+    els.notes.value = data.notes || '';
+    renderPreview();
+  }
+
+  function renderPreview(){
+    const data = readForm();
+    els.previewName.textContent = data.fullName || "Ім'я Прізвище";
+    els.previewSubtitle.textContent = data.dob ? Дата народження — ${data.dob} : "Дата народження — —";
+    els.previewPhone.textContent = data.phone || "—";
+    els.previewId.textContent = data.idNumber || "—";
+    els.previewNotes.textContent = data.notes ? Нотатки: ${data.notes} : "Нотатки: —";
+    checkSavedFlag();
+  }
+
+  function saveLocal(){
+    const data = readForm();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    checkSavedFlag();
+    alert('Дані збережено локально в localStorage (демо).');
+  }
+
+  function loadLocal(){
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch(e){ return null; }
+  }
+
+  function clearLocal(){
+    localStorage.removeItem(STORAGE_KEY);
+    els.fullName.value = '';
+    els.dob.value = '';
+    els.phone.value = '';
+    els.idNumber.value = '';
+    els.notes.value = '';
+    renderPreview();
+  }
+
+  function checkSavedFlag(){
+    const data = loadLocal();
+    els.savedFlag.textContent = data ? 'так' : 'ні';
+  }
+
+  function exportJSON(){
+    const data = readForm();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'demo_personal_data.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function importJSON(file){
+    const r = new FileReader();
+    r.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        writeForm(data);
+        alert('Імпортовано (демо). Не забудьте зберегти локально, якщо потрібно.');
+      } catch(err){
+        alert('Файл не читається як JSON.');
+      }
+    };
+    r.readAsText(file);
+  }
+
+  // Events
